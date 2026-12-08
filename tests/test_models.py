@@ -105,24 +105,21 @@ class TestProductModel(unittest.TestCase):
     # ADD YOUR TEST CASES HERE
     #
     def test_read_a_product(self):
-        """It should read a product"""
+        """It should Read a Product"""
         product = ProductFactory()
-        logger.info("Testing product read %s ...", product)
         product.id = None
         product.create()
-        self.assertIsNotNone(product.id, None)
-        #result = db.find(product.id)
-        #self.assertEqual(result.id, product.id)
-        result = Product.find(None)
-        self.assertEqual(result.id, product.id)
-        self.assertEqual(result.name, product.name)
-        self.assertEqual(result.description, product.description)
-        self.assertEqual(result.price, product.price)
+        self.assertIsNotNone(product.id)
+        # Fetch it back
+        found_product = Product.find(product.id)
+        self.assertEqual(found_product.id, product.id)
+        self.assertEqual(found_product.name, product.name)
+        self.assertEqual(found_product.description, product.description)
+        self.assertEqual(found_product.price, product.price)
 
     def test_update_a_product(self):
         """It should update_a_product"""
         product = ProductFactory()
-        logger.info("Testing product update %s ...", product)
         product.id = None
         product.create()
         self.assertIsNotNone(product.id)
@@ -133,16 +130,16 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(product.description, "test")
         result = Product.all()
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0].id, original_id)
+        self.assertEqual(result[0].id, product_id)
         self.assertEqual(result[0].description, "test")
 
     def test_delete_a_product(self):
-        """It should delete_a_product"""
+        """It should Delete a Product"""
         product = ProductFactory()
         product.create()
-        #check for one only
         self.assertEqual(len(Product.all()), 1)
-        product.delete(product)
+        # delete the product and make sure it isn't in the database
+        product.delete()
         self.assertEqual(len(Product.all()), 0)
 
     def test_list_all_products(self):
@@ -162,14 +159,13 @@ class TestProductModel(unittest.TestCase):
             products.append(product)
         #products = Product.all()
         name = products[0].name
-        count = 0
-        for prod in products:
-            if name == prod.name:
-                count +=1
-        prod_found = Product.find_by_name(name)
-        self.assertEqual(count, len(prod_found))
+        count = len([product for product in products if product.name == name])
+        found = Product.find_by_name(name)
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.name, name)
     
-     def test_find_by_availability(self):
+    def test_find_by_availability(self):
         """It should Find Products by Availability"""
         products = []
         for _ in range(10):
