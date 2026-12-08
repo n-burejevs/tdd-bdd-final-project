@@ -27,7 +27,7 @@ import os
 import logging
 import unittest
 from decimal import Decimal
-from service.models import Product, Category, db
+from service.models import Product, Category, db, DataValidationError
 from service import app
 from tests.factories import ProductFactory
 
@@ -132,6 +132,8 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].id, product_id)
         self.assertEqual(result[0].description, "test")
+        product.id = ""
+        self.assertRaises(DataValidationError, product.update)
 
     def test_delete_a_product(self):
         """It should Delete a Product"""
@@ -149,7 +151,7 @@ class TestProductModel(unittest.TestCase):
             product = ProductFactory()
             product.create()
         self.assertEqual(len(Product.all()), 5)
-    
+
     def test_find_by_name(self):
         """It should Find a Product by Name"""
         products = []
@@ -157,36 +159,15 @@ class TestProductModel(unittest.TestCase):
             product = ProductFactory()
             product.create()
             products.append(product)
-        #products = Product.all()
         name = products[0].name
         count = len([product for product in products if product.name == name])
         found = Product.find_by_name(name)
         self.assertEqual(found.count(), count)
         for product in found:
             self.assertEqual(product.name, name)
-    
-    def test_find_by_availability(self):
-        """It should Find Products by Availability"""
-        products = []
-        for _ in range(10):
-            product = ProductFactory()
-            product.create()
-            products.append(product)
-        
-        availability = products[0].available
-        found = Product.find_by_availability(availability)
-
-        count = 0
-        for prod in products:
-            if availability == prod.available:
-                count +=1
-
-        self.assertEqual(count, len(found))
-
-        for avail in found:
-            self.assertEqual(availability, avail.available)
 
     def test_find_by_availability(self):
+        """ It should test by availability """
         products = []
         for _ in range(10):
             product = ProductFactory()
@@ -198,3 +179,44 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(found.count(), count)
         for product in found:
             self.assertEqual(product.category, category)
+
+    def test_repr(self):
+        """Test to stirng repr"""
+        product = ProductFactory()
+        name = product.name
+        product_id = product.id
+        self.assertEqual(str(product), f"<Product {name} id=[{product_id}]>")
+
+    def test_serialize(self):
+        """Test serialize function"""
+        product = ProductFactory()
+        product_dict = product.serialize()
+        self.assertEqual(product_dict["id"], product.id)
+        self.assertEqual(product_dict["name"], product.name)
+        self.assertEqual(product_dict["description"], product.description)
+        self.assertEqual(product_dict["price"], str(product.price))
+        self.assertEqual(product_dict["available"], product.available)
+        self.assertEqual(product_dict["category"], product.category.name)
+
+    def test_find_by_price(self):
+        """It should find by price"""
+        products = []
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+            products.append(product)
+        price = products[0].price
+        count = len([product for product in products if product.price == price])
+        found = Product.find_by_price(str(products[0].price))
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.price, price)
+
+    def test_deserialize_bad_available(self):
+        """It should not deserialize a bad available attribute"""
+        test_product = ProductFactory()
+        data = test_product.serialize()
+        # Set to a string instead of a bool# Set to a string instead of a bool
+        data["available"] = "True"
+        product = Product()
+        self.assertRaises(DataValidationError, product.deserialize, data)
