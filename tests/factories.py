@@ -31,4 +31,16 @@ class ProductFactory(factory.Factory):
         model = Product
 
     id = factory.Sequence(lambda n: n)
-   ## Add code to create Fake Products 
+    ## Add code to create Fake Products 
+    name = factory.FuzzyChoice(choices=['Hat','Pants','Shirt','Apple','Banana','Pots','Towels','Ford','Chevy','Hammer','Wrench']) #the name of the product
+    description = factory.Faker('text') - #the description the product belongs to (i.e., dog, cat)
+    available = factory.FuzzyChoice(choices=[True, False]) #True for products that are available for adoption
+    price = factory.FuzzyDecimal(0.5, 2000.0, 2)
+    category = factory.FuzzyChoice( choices=[
+            Category.UNKNOWN,
+            Category.CLOTHS,
+            Category.FOOD,
+            Category.HOUSEWARES,
+            Category.AUTOMOTIVE,
+            Category.TOOLS,
+        ])
