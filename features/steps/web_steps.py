@@ -132,3 +132,48 @@ def step_impl(context, element_name, text_string):
     )
     element.clear()
     element.send_keys(text_string)
+# my steps below
+#success button, clear button
+@when(u'I press the "{button_name}" button')
+def step_impl(context, button_name):
+    button_id = button_name.lower()+"-btn"
+    button = context.driver.find_element(By.ID, button_id)
+    button.click()
+
+@then(u'I should see the message "Success"')
+def step_impl(context):
+    element = context.driver.find_element(By.ID, 'flash_message')
+    assert "Success" in element.text
+
+@then(u'I should see the message "{message}!"')
+def step_impl(context, message):
+    element = context.driver.find_element(By.ID, 'flash_message')
+    assert message in element.text
+
+@then(u'I should see "{name}" in the results')
+def step_impl(context, name):
+    found = WebDriverWait(context.driver, context.wait_seconds).until(
+        expected_conditions.text_to_be_present_in_element(
+            (By.ID, 'search_results'),
+            name
+        )
+    )
+    assert(found)
+
+@then(u'I should not see "{name}" in the results')
+def step_impl(context, name):
+    element = context.driver.find_element_by_id('search_results')
+    assert(name not in element.text)
+
+# @when(u' I set the "{element_name}" to "{text_string}"')
+# def step_impl(context, element_name, text_string):
+#    element_id = ID_PREFIX + element_name.lower().replace(' ', '_')
+#    element = WebDriverWait(context.driver, context.wait_seconds).until(
+#        expected_conditions.presence_of_element_located((By.ID, element_id))
+#    )
+#    element.clear()
+#    element.send_keys(text_string)
+
+@when(u'set the "Name" to "Shoes"')
+def step_impl(context):
+    raise NotImplementedError(u'STEP: When set the "Name" to "Shoes"')
