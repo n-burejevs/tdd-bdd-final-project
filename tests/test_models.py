@@ -167,7 +167,21 @@ class TestProductModel(unittest.TestCase):
             self.assertEqual(product.name, name)
 
     def test_find_by_availability(self):
-        """ It should test by availability """
+        """ It should test by availability"""
+        products = []
+        for _ in range(10):
+            product = ProductFactory()
+            product.create()
+            products.append(product)
+        available= products[0].available
+        count = len([product for product in products if product.available==available])
+        found = Product.find_by_availability(available)
+        self.assertEqual(found.count(), count)
+        for product in found:
+            self.assertEqual(product.available, available)
+
+        def test_find_by_category(self):
+        """ It should test by category"""
         products = []
         for _ in range(10):
             product = ProductFactory()
@@ -177,6 +191,7 @@ class TestProductModel(unittest.TestCase):
         count = len([product for product in products if product.category == category])
         found = Product.find_by_category(category)
         self.assertEqual(found.count(), count)
+
         for product in found:
             self.assertEqual(product.category, category)
 
